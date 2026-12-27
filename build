@@ -1,0 +1,19 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build --config Release --parallel 4
+      - run: cmake -E tar cf ../../../plugin.zip --format=zip .
+        working-directory: build/MonoSynth_artefacts/Release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synth-${{ matrix.os }}
+          path: plugin.zip
